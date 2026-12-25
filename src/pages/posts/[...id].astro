@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import BlogPost from '../../layouts/BlogPost.astro';
+import { getPublishedPosts } from '../../utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : undefined,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : undefined,
+    },
+  }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BlogPost {post} {newerPost} {olderPost}>
+  <Content />
+</BlogPost>

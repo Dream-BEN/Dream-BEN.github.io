@@ -1,0 +1,285 @@
+---
+import { Menu, Moon, Search, Sun, X } from '@lucide/astro';
+import { SITE_TITLE } from '../consts';
+
+const pathname = Astro.url.pathname;
+const navItems = [
+  { href: '/posts/', label: '文章' },
+  { href: '/archive/', label: '归档' },
+  { href: '/about/', label: '关于' },
+];
+const isActive = (href: string) => pathname.startsWith(href);
+---
+
+<header class="site-header" data-pagefind-ignore>
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label={`${SITE_TITLE}首页`}>
+      <span class="brand-orbit" aria-hidden="true"><span></span></span>
+      <span>{SITE_TITLE}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-button search-link" href="/search/" aria-label="搜索文章" aria-current={isActive('/search/') ? 'page' : undefined}>
+        <Search size={19} stroke-width={1.8} />
+      </a>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深浅色模式">
+        <Sun class="theme-icon theme-icon-sun" size={19} stroke-width={1.8} />
+        <Moon class="theme-icon theme-icon-moon" size={19} stroke-width={1.8} />
+      </button>
+      <button class="icon-button menu-button" id="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-navigation">
+        <Menu class="menu-icon-open" size={21} stroke-width={1.8} />
+        <X class="menu-icon-close" size={21} stroke-width={1.8} />
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-navigation" class="mobile-nav" aria-label="移动端导航" hidden>
+    {navItems.map((item) => (
+      <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+    ))}
+  </nav>
+</header>
+
+<script>
+  const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+  const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
+  const mobileNavigation = document.querySelector<HTMLElement>('#mobile-navigation');
+
+  const updateThemeLabel = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    themeToggle?.setAttribute('aria-label', isDark ? '切换浅色模式' : '切换深色模式');
+  };
+
+  updateThemeLabel();
+
+  themeToggle?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // 浏览器禁用存储时，仍然允许当前页面切换主题。
+    }
+    updateThemeLabel();
+  });
+
+  const closeMenu = () => {
+    if (!menuToggle || !mobileNavigation) return;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', '打开导航菜单');
+    mobileNavigation.hidden = true;
+  };
+
+  menuToggle?.addEventListener('click', () => {
+    if (!mobileNavigation) return;
+    const willOpen = mobileNavigation.hidden;
+    mobileNavigation.hidden = !willOpen;
+    menuToggle.setAttribute('aria-expanded', String(willOpen));
+    menuToggle.setAttribute('aria-label', willOpen ? '关闭导航菜单' : '打开导航菜单');
+  });
+
+  mobileNavigation?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+  window.matchMedia('(min-width: 721px)').addEventListener('change', (event) => {
+    if (event.matches) closeMenu();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+  }
+
+  .header-inner {
+    width: min(1120px, calc(100% - 40px));
+    min-height: 76px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+  }
+
+  .brand-orbit {
+    width: 27px;
+    height: 27px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    transform: rotate(-24deg);
+  }
+
+  .brand-orbit::before {
+    content: '';
+    position: absolute;
+    width: 33px;
+    height: 11px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  .brand-orbit span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-left: auto;
+  }
+
+  .desktop-nav a,
+  .mobile-nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    font-size: 0.94rem;
+    text-decoration: none;
+    transition: color 160ms ease-out;
+  }
+
+  .desktop-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms ease-out;
+  }
+
+  .desktop-nav a:hover,
+  .desktop-nav a[aria-current='page'],
+  .mobile-nav a:hover,
+  .mobile-nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .desktop-nav a:hover::after,
+  .desktop-nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .icon-button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    transition: color 160ms ease-out, background-color 160ms ease-out, transform 120ms ease-out;
+  }
+
+  .icon-button:hover,
+  .icon-button[aria-current='page'] {
+    color: var(--accent);
+    background: var(--surface-soft);
+  }
+
+  .icon-button:active {
+    transform: scale(0.94);
+  }
+
+  .theme-icon-sun,
+  :root[data-theme='dark'] .theme-icon-moon {
+    display: none;
+  }
+
+  :root[data-theme='dark'] .theme-icon-sun {
+    display: block;
+  }
+
+  .menu-button,
+  .mobile-nav {
+    display: none;
+  }
+
+  .menu-icon-close,
+  .menu-button[aria-expanded='true'] .menu-icon-open {
+    display: none;
+  }
+
+  .menu-button[aria-expanded='true'] .menu-icon-close {
+    display: block;
+  }
+
+  @media (max-width: 720px) {
+    .header-inner {
+      width: calc(100% - 32px);
+      min-height: 68px;
+      gap: 8px;
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    .header-actions {
+      margin-left: auto;
+    }
+
+    .menu-button {
+      display: inline-grid;
+    }
+
+    .mobile-nav:not([hidden]) {
+      width: calc(100% - 32px);
+      margin: 0 auto;
+      padding: 8px 0 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .mobile-nav a {
+      justify-content: center;
+    }
+  }
+</style>

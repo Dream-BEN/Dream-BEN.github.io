@@ -1,0 +1,28 @@
+---
+import type { BlogPost } from '../utils/blog';
+import { formatDate, getReadingTime } from '../utils/blog';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+---
+
+<article class="post-row">
+  <div class="post-row-meta">
+    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+    <span>{getReadingTime(post)} 分钟阅读</span>
+  </div>
+  <div class="post-row-content">
+    <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+    <p>{post.data.description}</p>
+    {post.data.tags.length > 0 && (
+      <ul class="tag-list" aria-label="文章标签">
+        {post.data.tags.map((tag) => (
+          <li><a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a></li>
+        ))}
+      </ul>
+    )}
+  </div>
+</article>

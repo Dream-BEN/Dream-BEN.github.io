@@ -1,0 +1,23 @@
+---
+import { getPublishedPosts } from '../../utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { id: post.id } }));
+}
+
+const { id } = Astro.props;
+const target = `/posts/${id}/`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={new URL(target, Astro.site ?? Astro.url)} />
+    <title>正在前往文章…</title>
+  </head>
+  <body><p>如果页面没有自动跳转，请<a href={target}>打开文章</a>。</p></body>
+</html>

@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts } from '../utils/blog';
+
+const posts = await getPublishedPosts();
+const groups = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.pubDate.getFullYear();
+  groups.set(year, [...(groups.get(year) ?? []), post]);
+}
+const years = [...groups.entries()].sort((a, b) => b[0] - a[0]);
+---
+
+<BaseLayout title="归档" description="按年份翻阅拾光的全部文章。">
+  <header class="page-header">
+    <h1>归档</h1>
+    <p class="header-aside">时间不是直线，而是一叠叠可以重新翻开的纸。<br />这里保存着 {posts.length} 篇文字。</p>
+  </header>
+
+  <div class="archive-list">
+    {years.map(([year, yearPosts]) => (
+      <section class="archive-year" aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`}>{year}</h2>
+        <ul>
+          {yearPosts.map((post) => (
+            <li>
+              <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate).replace(`${year}年`, '')}</time>
+              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .archive-year {
+    padding: 40px 0;
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 40px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .archive-year h2 {
+    color: var(--accent);
+    font-size: 2rem;
+  }
+
+  .archive-year ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .archive-year li {
+    min-height: 52px;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 24px;
+  }
+
+  .archive-year li + li {
+    margin-top: 12px;
+  }
+
+  .archive-year time {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .archive-year a {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 160ms ease-out;
+  }
+
+  .archive-year a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .archive-year {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .archive-year li {
+      grid-template-columns: 80px minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+</style>

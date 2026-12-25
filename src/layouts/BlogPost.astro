@@ -1,0 +1,262 @@
+---
+import { ArrowLeft, ArrowRight, CalendarDays, Clock } from '@lucide/astro';
+import BaseLayout from './BaseLayout.astro';
+import type { BlogPost } from '../utils/blog';
+import { formatDate, getReadingTime } from '../utils/blog';
+
+interface Props {
+  post: BlogPost;
+  newerPost?: BlogPost;
+  olderPost?: BlogPost;
+  noindex?: boolean;
+}
+
+const { post, newerPost, olderPost, noindex = false } = Astro.props;
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} type="article" {noindex} className="post-page">
+  <article>
+    <header class="article-header">
+      <a class="back-link" href="/posts/"><ArrowLeft size={16} /> 全部文章</a>
+      {post.data.tags.length > 0 && (
+        <ul class="article-tags" aria-label="文章标签">
+          {post.data.tags.map((tag) => <li><a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a></li>)}
+        </ul>
+      )}
+      <h1>{post.data.title}</h1>
+      <p class="article-description">{post.data.description}</p>
+      <div class="article-meta">
+        <span><CalendarDays size={16} /> <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time></span>
+        <span><Clock size={16} /> {getReadingTime(post)} 分钟阅读</span>
+      </div>
+      {post.data.updatedDate && (
+        <p class="updated-date">最近更新：<time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time></p>
+      )}
+    </header>
+
+    <div class="prose article-body">
+      <slot />
+    </div>
+
+    <footer class="article-footer" data-pagefind-ignore>
+      <p>感谢读到这里。如果这篇文章对你有启发，欢迎通过 RSS 订阅后续文字。</p>
+      <a href="/rss.xml">订阅拾光 <ArrowRight size={16} /></a>
+    </footer>
+
+    {(newerPost || olderPost) && (
+      <nav class="post-navigation" aria-label="相邻文章" data-pagefind-ignore>
+        {olderPost ? (
+          <a class="older-post" href={`/posts/${olderPost.id}/`}>
+            <span><ArrowLeft size={16} /> 较早一篇</span>
+            <strong>{olderPost.data.title}</strong>
+          </a>
+        ) : <span></span>}
+        {newerPost && (
+          <a class="newer-post" href={`/posts/${newerPost.id}/`}>
+            <span>较新一篇 <ArrowRight size={16} /></span>
+            <strong>{newerPost.data.title}</strong>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .article-header {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 0 56px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .back-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: color 160ms ease-out;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .article-tags {
+    padding: 0;
+    margin: 32px 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 16px;
+    list-style: none;
+  }
+
+  .article-tags a {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--accent);
+    font-size: 0.78rem;
+    text-decoration: none;
+  }
+
+  .article-header h1 {
+    font-size: clamp(2.4rem, 6vw, 4.75rem);
+    line-height: 1.22;
+    letter-spacing: -0.045em;
+  }
+
+  .article-description {
+    max-width: 44rem;
+    margin: 24px auto 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .article-meta {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .article-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .updated-date {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .article-body {
+    margin: 56px auto 0;
+  }
+
+  .article-footer {
+    max-width: 70ch;
+    margin: 64px auto 0;
+    padding: 32px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .article-footer p {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .article-footer a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .post-navigation {
+    max-width: 860px;
+    margin: 56px auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+
+  .post-navigation a {
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .post-navigation a > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .post-navigation strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    transition: color 160ms ease-out;
+  }
+
+  .post-navigation a:hover strong {
+    color: var(--accent);
+  }
+
+  .newer-post {
+    text-align: right;
+  }
+
+  .newer-post > span {
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 720px) {
+    .article-header {
+      padding: 8px 0 40px;
+      text-align: left;
+    }
+
+    .article-tags,
+    .article-meta {
+      justify-content: flex-start;
+    }
+
+    .article-header h1 {
+      font-size: clamp(2.25rem, 11vw, 3.4rem);
+    }
+
+    .article-description {
+      margin-left: 0;
+      font-size: 0.94rem;
+    }
+
+    .article-body {
+      margin-top: 40px;
+    }
+
+    .article-footer {
+      margin-top: 48px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .post-navigation {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .newer-post {
+      text-align: left;
+    }
+
+    .newer-post > span {
+      justify-content: flex-start;
+    }
+  }
+</style>

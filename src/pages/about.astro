@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于" description="关于拾光，以及这个博客为何存在。">
+  <header class="about-header">
+    <p class="about-label">ABOUT THIS SPACE</p>
+    <h1>在快速流动的世界里，<br /><span>保留一点慢。</span></h1>
+  </header>
+
+  <div class="about-grid">
+    <aside>
+      <p>这里是一位普通记录者的个人博客。</p>
+      <p>关注技术、阅读、数字工具与日常生活。</p>
+    </aside>
+    <div class="prose">
+      <h2>关于我</h2>
+      <p>我喜欢学习新事物，也喜欢把复杂的问题写下来。写作帮助我分辨一时的念头与真正经得起时间检验的想法。</p>
+      <p>这个博客会记录技术实践、阅读所得，以及日常里那些微小却值得珍藏的片段。文章不一定总有结论，但会尽量诚实、清晰。</p>
+
+      <h2>关于拾光</h2>
+      <p>「拾光」意味着拾起时间里的微光。这里不追求更新频率，也不迎合算法；每一篇文章都来自真实的兴趣，并留给自己再次修改的空间。</p>
+      <blockquote><p>写作不是为了证明自己知道，而是为了看清自己还在疑惑什么。</p></blockquote>
+
+      <h2>如何订阅</h2>
+      <p>如果你喜欢这里的内容，可以通过 <a href="/rss.xml">RSS 订阅</a>，或在<a href="/search/">搜索页</a>查找感兴趣的话题。网站不收集个人信息，也没有广告与追踪脚本。</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-header {
+    padding: 48px 0 72px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-label {
+    margin-bottom: 24px;
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+  }
+
+  .about-header h1 {
+    max-width: 900px;
+    font-size: clamp(2.8rem, 6vw, 5.6rem);
+    letter-spacing: -0.05em;
+  }
+
+  .about-header h1 span {
+    color: var(--accent);
+  }
+
+  .about-grid {
+    padding-top: 64px;
+    display: grid;
+    grid-template-columns: minmax(200px, 0.55fr) minmax(0, 1.45fr);
+    gap: 80px;
+  }
+
+  .about-grid aside {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .about-grid aside p + p {
+    margin-top: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .about-header {
+      padding: 24px 0 48px;
+    }
+
+    .about-grid {
+      padding-top: 40px;
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+</style>

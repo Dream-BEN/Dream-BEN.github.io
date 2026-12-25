@@ -1,0 +1,287 @@
+---
+import { ArrowRight, BookOpen, Clock } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { formatDate, getPublishedPosts, getReadingTime, getTagCounts } from '../utils/blog';
+
+const posts = await getPublishedPosts();
+const featured = posts.find((post) => post.data.featured) ?? posts[0];
+const recentPosts = posts.filter((post) => post.id !== featured?.id).slice(0, 5);
+const tags = [...getTagCounts(posts).entries()].slice(0, 8);
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} className="home-page">
+  <section class="home-hero">
+    <div class="hero-copy">
+      <p class="hero-kicker">一间记录思考与生活的数字书房</p>
+      <h1>把日常<br /><span>写成星光。</span></h1>
+      <p class="hero-intro">在这里收藏值得回味的瞬间，也整理那些缓慢形成的想法。不追逐热闹，只认真书写。</p>
+      <a class="button" href="/posts/">开始阅读 <ArrowRight size={18} /></a>
+    </div>
+
+    {featured && (
+      <aside class="featured-note" aria-label="推荐文章">
+        <div class="orbit-art" aria-hidden="true">
+          <span class="orbit-ring"></span>
+          <span class="orbit-core"></span>
+        </div>
+        <p class="featured-label">值得重读</p>
+        <h2><a href={`/posts/${featured.id}/`}>{featured.data.title}</a></h2>
+        <p class="featured-description">{featured.data.description}</p>
+        <div class="featured-meta">
+          <span><BookOpen size={15} /> {formatDate(featured.data.pubDate)}</span>
+          <span><Clock size={15} /> {getReadingTime(featured)} 分钟</span>
+        </div>
+      </aside>
+    )}
+  </section>
+
+  <section class="recent-section" aria-labelledby="recent-title">
+    <div class="section-heading">
+      <h2 id="recent-title">近期文章</h2>
+      <a href="/archive/">查看全部归档 <ArrowRight size={16} /></a>
+    </div>
+    {recentPosts.length > 0 ? (
+      <ul class="post-list">
+        {recentPosts.map((post) => <li><PostCard {post} /></li>)}
+      </ul>
+    ) : (
+      <p class="empty-state">第一篇文章正在酝酿中。</p>
+    )}
+  </section>
+
+  {tags.length > 0 && (
+    <section class="topics-section" aria-labelledby="topics-title">
+      <div>
+        <h2 id="topics-title">常写的话题</h2>
+        <p>从技术笔记到生活观察，按兴趣慢慢翻阅。</p>
+      </div>
+      <ul class="topic-cloud">
+        {tags.map(([tag, count]) => (
+          <li><a href={`/tags/${encodeURIComponent(tag)}/`}><span>#{tag}</span><small>{count}</small></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .home-hero {
+    min-height: 570px;
+    padding: 40px 0 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+    align-items: center;
+    gap: 80px;
+  }
+
+  .hero-kicker {
+    margin-bottom: 24px;
+    color: var(--muted);
+    font-size: 0.83rem;
+    letter-spacing: 0.12em;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(4.2rem, 8.4vw, 7.2rem);
+    line-height: 1.12;
+    letter-spacing: -0.065em;
+  }
+
+  .hero-copy h1 span {
+    color: var(--accent);
+  }
+
+  .hero-intro {
+    max-width: 34rem;
+    margin: 32px 0;
+    color: var(--muted);
+    font-size: 1.02rem;
+    line-height: 1.9;
+  }
+
+  .featured-note {
+    position: relative;
+    padding: 40px 0 32px;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .orbit-art {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 48px;
+    display: grid;
+    place-items: center;
+  }
+
+  .orbit-ring {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  .orbit-ring::after {
+    content: '';
+    position: absolute;
+    inset: 18px -16px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    transform: rotate(-32deg);
+  }
+
+  .orbit-core {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 12px var(--surface-soft);
+  }
+
+  .featured-label {
+    margin-bottom: 12px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .featured-note h2 {
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    line-height: 1.45;
+  }
+
+  .featured-note h2 a {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 160ms ease-out;
+  }
+
+  .featured-note h2 a:hover {
+    color: var(--accent);
+  }
+
+  .featured-description {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .featured-meta {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .featured-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .recent-section {
+    padding: 72px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .topics-section {
+    padding: 56px 0 16px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 0.65fr 1.35fr;
+    gap: 64px;
+  }
+
+  .topics-section h2 {
+    font-size: 1.65rem;
+  }
+
+  .topics-section p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .topic-cloud {
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 12px;
+    list-style: none;
+  }
+
+  .topic-cloud a {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: border-color 160ms ease-out, color 160ms ease-out, transform 120ms ease-out;
+  }
+
+  .topic-cloud a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .topic-cloud small {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 900px) {
+    .home-hero {
+      gap: 40px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .home-hero {
+      min-height: auto;
+      padding: 32px 0 56px;
+      grid-template-columns: 1fr;
+      gap: 64px;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(3.4rem, 17vw, 4.5rem);
+    }
+
+    .hero-intro {
+      margin: 24px 0;
+      font-size: 0.96rem;
+    }
+
+    .featured-note {
+      max-width: 100%;
+    }
+
+    .orbit-art {
+      margin-bottom: 32px;
+    }
+
+    .recent-section {
+      padding: 48px 0;
+    }
+
+    .topics-section {
+      padding-top: 40px;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+</style>

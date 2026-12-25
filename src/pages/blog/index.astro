@@ -1,0 +1,15 @@
+---
+// 兼容官方模板原路径，统一跳转到新的文章列表。
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0; url=/posts/" />
+    <link rel="canonical" href={new URL('/posts/', Astro.site ?? Astro.url)} />
+    <title>正在前往文章列表…</title>
+  </head>
+  <body><p>如果页面没有自动跳转，请<a href="/posts/">打开文章列表</a>。</p></body>
+</html>

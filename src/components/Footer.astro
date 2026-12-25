@@ -1,0 +1,112 @@
+---
+import { Rss } from '@lucide/astro';
+import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="footer-inner">
+    <div class="footer-note">
+      <a class="footer-brand" href="/">{SITE_TITLE}</a>
+      <p>{SITE_DESCRIPTION}</p>
+    </div>
+    <div class="footer-links">
+      <a href="/posts/">全部文章</a>
+      <a href="/archive/">归档</a>
+      <a href="/search/">搜索</a>
+      <a href="/rss.xml" class="rss-link"><Rss size={16} /> RSS</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© {new Date().getFullYear()} {SITE_AUTHOR}</span>
+    <span>以文字抵抗遗忘</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+
+  .footer-inner,
+  .footer-bottom {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+
+  .footer-inner {
+    padding: 48px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 48px;
+  }
+
+  .footer-brand {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+  }
+
+  .footer-note p {
+    max-width: 34rem;
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px 24px;
+  }
+
+  .footer-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: color 160ms ease-out;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  .footer-bottom {
+    min-height: 64px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 720px) {
+    .footer-inner,
+    .footer-bottom {
+      width: calc(100% - 32px);
+    }
+
+    .footer-inner {
+      padding: 40px 0 32px;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .footer-links {
+      justify-content: flex-start;
+    }
+  }
+</style>

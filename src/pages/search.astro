@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="搜索拾光博客中的全部文章。">
+  <header class="page-header">
+    <h1>搜索</h1>
+    <p class="header-aside">输入标题、正文或标签中的关键词。<br />也可以按 <kbd>/</kbd> 快速聚焦搜索框。</p>
+  </header>
+
+  <section class="search-section" aria-label="全文搜索">
+    <p id="search-status" class="search-status" role="status">正在加载搜索索引…</p>
+    <div id="search" data-pagefind-ignore></div>
+    <noscript><p class="search-status">全文搜索需要启用 JavaScript。你仍然可以从<a href="/archive/">文章归档</a>中浏览全部内容。</p></noscript>
+  </section>
+
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <script is:inline src="/pagefind/pagefind-ui.js" defer></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const status = document.querySelector('#search-status');
+      if (typeof window.PagefindUI !== 'function') {
+        if (status) status.textContent = '搜索索引尚未生成。本地开发时，请先运行 npm run build，再用 npm run preview 验证搜索。';
+        return;
+      }
+      new window.PagefindUI({
+        element: '#search',
+        pageSize: 6,
+        showSubResults: true,
+        showImages: false,
+        excerptLength: 24,
+        focusOnSlash: true,
+        translations: {
+          placeholder: '搜索文章…',
+          zero_results: '没有找到与「[SEARCH_TERM]」相关的文章',
+          load_more: '加载更多结果',
+        },
+      });
+      if (status) status.hidden = true;
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .search-section {
+    max-width: 780px;
+    padding-top: 40px;
+  }
+
+  .search-status {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  kbd {
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+</style>

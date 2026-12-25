@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, getTagCounts } from '../../utils/blog';
+
+const posts = await getPublishedPosts();
+const tags = [...getTagCounts(posts).entries()];
+---
+
+<BaseLayout title="文章" description="拾光的全部文章，记录技术、阅读与日常。">
+  <header class="page-header">
+    <h1>文章</h1>
+    <p class="header-aside">共 {posts.length} 篇公开文章。<br />按时间倒序排列，最近的文字在最前面。</p>
+  </header>
+
+  {posts.length > 0 ? (
+    <ul class="post-list">
+      {posts.map((post) => <li><PostCard {post} /></li>)}
+    </ul>
+  ) : (
+    <p class="empty-state">还没有公开文章，写下第一篇吧。</p>
+  )}
+
+  {tags.length > 0 && (
+    <section class="all-topics" aria-labelledby="all-topics-title">
+      <h2 id="all-topics-title">按标签浏览</h2>
+      <ul class="tag-list">
+        {tags.map(([tag, count]) => (
+          <li><a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag} <span>({count})</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .all-topics {
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+
+  .all-topics h2 {
+    font-size: 1.4rem;
+  }
+
+  .all-topics .tag-list {
+    margin-top: 20px;
+  }
+
+  .all-topics a {
+    gap: 6px;
+  }
+</style>
