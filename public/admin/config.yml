@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: Dream-BEN/Dream-BEN.github.io
+  branch: main
+  base_url: https://cms-auth.yildat.top
+
+site_url: https://www.yildat.top
+display_url: https://www.yildat.top
+app_title: 拾光 · 文章管理
+
+media_folder: public/images/posts
+public_folder: /images/posts
+
+collections:
+  - name: posts
+    label: 博客文章
+    label_singular: 文章
+    icon: article
+    folder: src/content/blog
+    create: true
+    delete: true
+    extension: md
+    format: yaml-frontmatter
+    slug: '{{slug}}'
+    identifier_field: title
+    summary: '{{title}} · {{pubDate}}'
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+        hint: 显示在文章列表和文章页顶部。
+      - name: description
+        label: 摘要
+        widget: text
+        hint: 用一两句话介绍文章，也会用于搜索结果和分享摘要。
+      - name: pubDate
+        label: 发布日期
+        widget: datetime
+        type: date
+        picker_utc: true
+        default: '{{now}}'
+      - name: updatedDate
+        label: 更新日期
+        widget: datetime
+        type: date
+        picker_utc: true
+        required: false
+      - name: tags
+        label: 标签
+        widget: list
+        required: false
+        default: []
+        hint: 可添加多个标签，例如“写作”“阅读”。
+      - name: featured
+        label: 首页精选
+        widget: boolean
+        default: false
+        required: false
+      - name: draft
+        label: 草稿（不在公开网站显示）
+        widget: boolean
+        default: true
+        required: false
+        hint: 新文章默认保存为草稿；准备发布后关闭此开关并保存。
+      - name: body
+        label: 正文
+        widget: richtext
+        hint: 支持标题、列表、引用、链接和图片。
