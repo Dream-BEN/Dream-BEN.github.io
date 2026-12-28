@@ -8,7 +8,11 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
+    // Sveltia CMS serializes an empty optional date as ''; treat it as omitted.
+    updatedDate: z.preprocess(
+      (value) => value === '' || value === null ? undefined : value,
+      z.coerce.date().optional(),
+    ),
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
